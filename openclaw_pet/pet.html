@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+html, body {
+    margin: 0; padding: 0;
+    background: transparent;
+    overflow: visible;
+    width: 100%; height: 100%;
+}
+#pet-container {
+    width: 100%;
+    position: absolute; bottom: 0; left: 0;
+    transform-origin: center bottom;
+    transform: translateZ(0);
+    will-change: transform;
+    animation: container-float 6s infinite ease-in-out;
+    display: flex; align-items: center; justify-content: center;
+}
+@keyframes container-float {
+    0%, 100% { transform: translateY(0) translateZ(0); }
+    50% { transform: translateY(-1.5px) translateZ(0); }
+}
+#sprite {
+    background-image: url('spritesheet.webp');
+    background-repeat: no-repeat;
+    image-rendering: auto;
+    transform-origin: center center;
+}
+
+/* Shake */
+@keyframes pet-shake {
+    0%, 100% { transform: translate(0,0) rotate(0deg); }
+    15% { transform: translate(-2px,0) rotate(-1.5deg); }
+    30% { transform: translate(1.8px,0) rotate(1.2deg); }
+    45% { transform: translate(-1.2px,0) rotate(-0.8deg); }
+    60% { transform: translate(1px,0) rotate(0.6deg); }
+    75% { transform: translate(-0.5px,0) rotate(-0.3deg); }
+}
+.shake #sprite { animation: pet-shake 0.5s cubic-bezier(0.36,0.07,0.19,0.97); }
+
+/* Wake stretch */
+@keyframes pet-wake {
+    0%   { transform: scale(1,0.92) translateY(2px); }
+    15%  { transform: scale(0.95,1.08) translateY(-4px); }
+    30%  { transform: scale(1.06,0.94) translateY(1px); }
+    50%  { transform: scale(0.98,1.03) translateY(-2px); }
+    100% { transform: scale(1,1) translateY(0); }
+}
+.wake #sprite { animation: pet-wake 0.8s cubic-bezier(0.34,1.56,0.64,1); }
+
+/* Sleep sink */
+@keyframes pet-sink {
+    0%   { transform: translateY(0) scale(1,1); }
+    40%  { transform: translateY(2px) scale(1.02,0.97); }
+    100% { transform: translateY(2px) scale(1.01,0.98); }
+}
+.sink #sprite { animation: pet-sink 1s cubic-bezier(0.4,0,0.2,1) forwards; }
+
+/* Working pulse glow */
+@keyframes pet-pulse {
+    0%, 100% { filter: drop-shadow(0 0 0px transparent); }
+    50% { filter: drop-shadow(0 0 6px rgba(100,200,255,0.5)); }
+}
+.pulse #sprite { animation: pet-pulse 2s infinite ease-in-out; }
+
+/* Error flash */
+@keyframes pet-error-flash {
+    0%, 100% { filter: none; transform: translateX(0); }
+    10% { filter: drop-shadow(0 0 4px rgba(255,60,60,0.7)); transform: translateX(-2px); }
+    30% { filter: drop-shadow(0 0 6px rgba(255,60,60,0.9)); transform: translateX(1.5px); }
+    50% { filter: drop-shadow(0 0 3px rgba(255,60,60,0.5)); transform: translateX(0); }
+}
+.error-flash #sprite { animation: pet-error-flash 0.6s ease-out; }
+
+/* Hover tilt */
+@keyframes pet-tilt {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(3deg) translateY(-1px); }
+}
+.hover-tilt #sprite { animation: pet-tilt 0.4s ease-out; }
+
+/* Drag wobble */
+@keyframes pet-wobble {
+    0% { transform: rotate(0deg); }
+    15% { transform: rotate(4deg); }
+    30% { transform: rotate(-3deg); }
+    45% { transform: rotate(2deg); }
+    60% { transform: rotate(-1.2deg); }
+    100% { transform: rotate(0deg); }
+}
+.wobble #sprite { animation: pet-wobble 0.7s cubic-bezier(0.36,0.07,0.19,0.97); }
+
+/* Bubble */
+#wake-bubble {
+    position: absolute; top: 18%; left: 72%;
+    transform: translateX(-50%) scale(0) translateZ(0);
+    font-size: 18px; font-weight: bold;
+    color: #ffd700;
+    text-shadow: 0 0 4px rgba(0,0,0,0.5), 0 0 8px rgba(255,215,0,0.8);
+    pointer-events: none; opacity: 0; z-index: 10;
+    will-change: transform, opacity;
+}
+#wake-bubble.pop { animation: bubble-pop 1s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes bubble-pop {
+    0%   { transform: translateX(-50%) scale(0) translateY(6px); opacity: 0; }
+    20%  { transform: translateX(-50%) scale(1.4) translateY(0); opacity: 1; }
+    45%  { transform: translateX(-50%) scale(1) translateY(-4px); opacity: 1; }
+    100% { transform: translateX(-50%) scale(0.7) translateY(-18px); opacity: 0; }
+}
+
+/* Toast → Speech Bubble */
+#pet-toast {
+    position: absolute; left: 50%; top: 0;
+    transform: translateX(-50%) scale(0) translateZ(0);
+    padding: 6px 14px; border-radius: 10px;
+    font-family: -apple-system, system-ui, 'Segoe UI', sans-serif;
+    font-size: 13px; font-weight: 600; color: #fff;
+    background: rgba(20, 22, 28, 0.88);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    white-space: nowrap; pointer-events: none;
+    opacity: 0; z-index: 20;
+    will-change: transform, opacity;
+}
+#pet-toast::after {
+    content: '';
+    position: absolute; bottom: -6px; left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 6px solid rgba(20, 22, 28, 0.88);
+}
+#pet-toast.show { animation: speech-bubble 3s cubic-bezier(0.22,1,0.36,1) forwards; }
+@keyframes speech-bubble {
+    0%   { transform: translateX(-50%) scale(0.3) translateY(8px); opacity: 0; }
+    8%   { transform: translateX(-50%) scale(1.05) translateY(-1px); opacity: 1; }
+    14%  { transform: translateX(-50%) scale(1) translateY(0); opacity: 1; }
+    88%  { transform: translateX(-50%) scale(1) translateY(0); opacity: 1; }
+    100% { transform: translateX(-50%) scale(0.95) translateY(-6px); opacity: 0; }
+}
+
+/* Particles */
+#particles {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 5; overflow: hidden;
+}
+.particle {
+    position: absolute; pointer-events: none;
+    will-change: transform, opacity; font-size: 10px;
+}
+@keyframes particle-rise {
+    0%   { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(-30px) scale(0.4) rotate(20deg); opacity: 0; }
+}
+@keyframes particle-float-z {
+    0%   { transform: translateY(0) translateX(0) scale(0.8); opacity: 0.9; }
+    50%  { transform: translateY(-12px) translateX(6px) scale(1); opacity: 0.7; }
+    100% { transform: translateY(-25px) translateX(10px) scale(0.5); opacity: 0; }
+}
+@keyframes particle-orbit {
+    0%   { transform: rotate(0deg) translateX(20px) scale(0.6); opacity: 0.8; }
+    50%  { transform: rotate(180deg) translateX(20px) scale(1); opacity: 0.5; }
+    100% { transform: rotate(360deg) translateX(20px) scale(0.6); opacity: 0; }
+}
+</style>
+</head>
+<body>
+<div id="pet-container">
+    <div id="sprite"></div>
+</div>
+<div id="wake-bubble">!</div>
+<div id="pet-toast"></div>
+<div id="particles"></div>
+<script>
+var SHEET_W = 1536, SHEET_H = 1872;
+
+var ANIMS = {
+    idle: [
+        {x:33,y:28,w:125,h:172},{x:220,y:28,w:136,h:172},{x:417,y:28,w:126,h:172},
+        {x:602,y:28,w:140,h:172},{x:793,y:28,w:142,h:172},{x:987,y:28,w:137,h:172},
+        {x:33,y:1692,w:125,h:172},{x:220,y:1692,w:136,h:172},{x:417,y:1692,w:126,h:172},
+        {x:602,y:1692,w:140,h:172},{x:793,y:1692,w:142,h:172},{x:987,y:1692,w:137,h:172}
+    ],
+    thinking: [
+        {x:33,y:652,w:125,h:172},{x:225,y:652,w:126,h:172},{x:409,y:652,w:142,h:172},
+        {x:604,y:652,w:136,h:172},{x:31,y:832,w:129,h:197},{x:225,y:832,w:125,h:197},
+        {x:419,y:832,w:122,h:197},{x:609,y:832,w:125,h:197},{x:799,y:832,w:130,h:197}
+    ],
+    sleeping: [
+        {x:25,y:1096,w:142,h:100},{x:216,y:1096,w:144,h:100},{x:404,y:1096,w:151,h:100},
+        {x:604,y:1096,w:138,h:100},{x:785,y:1096,w:157,h:100},{x:977,y:1096,w:157,h:100},
+        {x:1177,y:1096,w:142,h:100},{x:1368,y:1096,w:144,h:100},
+        {x:25,y:1348,w:142,h:96},{x:216,y:1348,w:144,h:96},{x:404,y:1348,w:151,h:96},
+        {x:603,y:1348,w:138,h:96},{x:785,y:1348,w:157,h:96},{x:977,y:1348,w:157,h:96}
+    ],
+    error: [
+        {x:15,y:283,w:162,h:119},{x:196,y:283,w:184,h:119},{x:391,y:283,w:178,h:119},
+        {x:586,y:283,w:171,h:119},{x:778,y:283,w:171,h:119},{x:969,y:283,w:173,h:119},
+        {x:1157,y:283,w:182,h:119},{x:1354,y:283,w:172,h:119}
+    ]
+};
+
+var ANIM_SPEEDS = {idle: 250, thinking: 300, sleeping: 400, error: 120};
+
+var petState = 'idle';
+var petPrevState = '';
+var petIdleTimer = null;
+var petAutoSleepSeconds = 120;
+var petErrorResetSeconds = 8;
+var petPokeCount = 0;
+var petPokeTimer = null;
+var petParticleTimer = null;
+var petToastQueue = [];
+var petToastBusy = false;
+var POKE_SYMBOLS = ['!', '?', '\u{1F4A2}', '\u{2728}', '\u{1F633}'];
+
+var spriteEl = document.getElementById('sprite');
+var containerEl = document.getElementById('pet-container');
+var animFrame = 0;
+var animInterval = null;
+var containerSize = 0;
+
+function petSetConfig(cfg) {
+    if (cfg.autoSleepSeconds !== undefined) petAutoSleepSeconds = cfg.autoSleepSeconds;
+    if (cfg.errorResetSeconds !== undefined) petErrorResetSeconds = cfg.errorResetSeconds;
+}
+
+function renderFrame() {
+    var frames = ANIMS[petState] || ANIMS.idle;
+    if (animFrame >= frames.length) animFrame = 0;
+    var f = frames[animFrame];
+
+    if (containerSize <= 0) containerSize = containerEl.offsetWidth || 100;
+    var scale = containerSize / Math.max(f.w, f.h);
+    var sw = Math.round(SHEET_W * scale);
+    var sh = Math.round(SHEET_H * scale);
+    var dw = Math.round(f.w * scale);
+    var dh = Math.round(f.h * scale);
+    var bx = Math.round(f.x * scale);
+    var by = Math.round(f.y * scale);
+
+    spriteEl.style.width = dw + 'px';
+    spriteEl.style.height = dh + 'px';
+    spriteEl.style.backgroundSize = sw + 'px ' + sh + 'px';
+    spriteEl.style.backgroundPosition = '-' + bx + 'px -' + by + 'px';
+
+    animFrame++;
+}
+
+function startAnim(state) {
+    if (animInterval) clearInterval(animInterval);
+    animFrame = 0;
+    var speed = ANIM_SPEEDS[state] || 250;
+    renderFrame();
+    animInterval = setInterval(renderFrame, speed);
+}
+
+function petUpdateState(newState) {
+    if (petState === newState) return;
+    petPrevState = petState;
+    petState = newState;
+    if (petIdleTimer) { clearTimeout(petIdleTimer); petIdleTimer = null; }
+
+    startAnim(newState);
+    petPlayTransition(petPrevState, newState);
+    petStartParticles(newState);
+
+    containerEl.style.animationPlayState = (newState === 'sleeping') ? 'paused' : 'running';
+
+    if (newState === 'idle' && petAutoSleepSeconds > 0) {
+        petIdleTimer = setTimeout(function() {
+            if (petState === 'idle') petUpdateState('sleeping');
+        }, petAutoSleepSeconds * 1000);
+    }
+    if (newState === 'error' && petErrorResetSeconds > 0) {
+        setTimeout(function() {
+            if (petState === 'error') petUpdateState('idle');
+        }, petErrorResetSeconds * 1000);
+    }
+}
+
+function petPlayTransition(from, to) {
+    containerEl.classList.remove('wake','sink','pulse','error-flash');
+    if (from === 'sleeping' && to === 'idle') containerEl.classList.add('wake');
+    else if (from === 'idle' && to === 'sleeping') containerEl.classList.add('sink');
+    else if (to === 'thinking') containerEl.classList.add('pulse');
+    else if (to === 'error') containerEl.classList.add('error-flash');
+}
+
+function petStartParticles(state) {
+    if (petParticleTimer) { clearInterval(petParticleTimer); petParticleTimer = null; }
+    petClearParticles();
+    if (state === 'idle') petParticleTimer = setInterval(function(){ petSpawnParticle('star'); }, 3000);
+    else if (state === 'sleeping') petParticleTimer = setInterval(function(){ petSpawnParticle('z'); }, 2500);
+    else if (state === 'thinking') petParticleTimer = setInterval(function(){ petSpawnParticle('dot'); }, 2000);
+}
+
+var MAX_PARTICLES = 5;
+
+function petSpawnParticle(type) {
+    var c = document.getElementById('particles');
+    if (!c) return;
+    if (c.childElementCount >= MAX_PARTICLES) return;
+    var p = document.createElement('div');
+    p.className = 'particle';
+    var w = c.offsetWidth, h = c.offsetHeight;
+    if (type === 'star') {
+        p.textContent = '\u{2728}';
+        p.style.left = (Math.random()*0.6+0.2)*w+'px';
+        p.style.top = (Math.random()*0.5+0.3)*h+'px';
+        p.style.animation = 'particle-rise 2s ease-out forwards';
+    } else if (type === 'z') {
+        p.textContent = 'Z';
+        p.style.left = (Math.random()*0.4+0.5)*w+'px';
+        p.style.top = (Math.random()*0.3+0.4)*h+'px';
+        p.style.color = '#9ca3af';
+        p.style.animation = 'particle-float-z 3s ease-out forwards';
+    } else if (type === 'dot') {
+        p.textContent = '\u{2022}';
+        p.style.left = '50%'; p.style.top = '50%';
+        p.style.color = '#60a5fa';
+        p.style.animation = 'particle-orbit 2s linear forwards';
+        p.style.animationDelay = (Math.random()*0.5)+'s';
+    }
+    c.appendChild(p);
+    p.addEventListener('animationend', function(){ p.remove(); });
+}
+
+function petClearParticles() {
+    var c = document.getElementById('particles');
+    if (c) c.innerHTML = '';
+}
+
+function petPoke(symbol) {
+    containerEl.classList.remove('shake'); void containerEl.offsetWidth; containerEl.classList.add('shake');
+    petPokeCount++;
+    if (petPokeTimer) clearTimeout(petPokeTimer);
+    petPokeTimer = setTimeout(function(){ petPokeCount = 0; }, 1500);
+    var idx = Math.min(petPokeCount - 1, POKE_SYMBOLS.length - 1);
+    var sym = symbol || POKE_SYMBOLS[idx];
+    var b = document.getElementById('wake-bubble');
+    b.textContent = sym;
+    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+}
+
+var TOAST_COLORS = {success: '#10b981', warning: '#f59e0b', error: '#ef4444', info: '#60a5fa'};
+
+function petToast(text, colorOrType) {
+    var color = TOAST_COLORS[colorOrType] || colorOrType || '#2dd4a8';
+    petToastQueue.push({text: text, color: color});
+    if (!petToastBusy) petFlushToast();
+}
+
+function petFlushToast() {
+    if (petToastQueue.length === 0) { petToastBusy = false; return; }
+    petToastBusy = true;
+    var item = petToastQueue.shift();
+    var t = document.getElementById('pet-toast');
+    if (!t) { petToastBusy = false; return; }
+    t.textContent = item.text || '';
+    t.style.background = item.color;
+    t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+    setTimeout(petFlushToast, 3300);
+}
+
+function petWakeEffect() {
+    containerEl.classList.remove('wake'); void containerEl.offsetWidth; containerEl.classList.add('wake');
+    var b = document.getElementById('wake-bubble');
+    b.textContent = '\u{2728}';
+    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+}
+
+function petHoverTilt() {
+    containerEl.classList.remove('hover-tilt'); void containerEl.offsetWidth; containerEl.classList.add('hover-tilt');
+}
+
+function petWobble() {
+    containerEl.classList.remove('wobble'); void containerEl.offsetWidth; containerEl.classList.add('wobble');
+}
+
+function petReload() {
+    containerSize = 0;
+    petState = '';
+    petUpdateState('idle');
+}
+
+containerSize = 0;
+petState = '';
+petUpdateState('idle');
+</script>
+</body>
+</html>

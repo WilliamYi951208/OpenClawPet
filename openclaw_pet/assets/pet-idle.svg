@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200">
+  <defs>
+    <style>
+      .body { animation: breathe 3.5s infinite ease-in-out; transform-origin: 50px 55px; }
+      .float { animation: float 5s infinite ease-in-out; transform-origin: 50px 50px; }
+      .blink { animation: blink 5s infinite ease-in-out; transform-origin: 50px 42px; }
+      .tail { animation: tail-wag 3s infinite ease-in-out; transform-origin: 28px 65px; }
+      .shadow { animation: shadow-pulse 3.5s infinite ease-in-out; transform-origin: 50px 88px; }
+      .ear-l { animation: ear-twitch 4s infinite ease-in-out; transform-origin: 35px 24px; }
+      .ear-r { animation: ear-twitch 4s 0.3s infinite ease-in-out; transform-origin: 65px 24px; }
+      @keyframes breathe {
+        0%, 100% { transform: scale(1, 1); }
+        50% { transform: scale(1.012, 0.988) translateY(0.3px); }
+      }
+      @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-1.8px); }
+      }
+      @keyframes blink {
+        0%, 3%, 100% { transform: scaleY(1); }
+        1.5% { transform: scaleY(0.08); }
+        48%, 51% { transform: scaleY(1); }
+        49.5% { transform: scaleY(0.08); }
+      }
+      @keyframes tail-wag {
+        0%, 100% { transform: rotate(0deg); }
+        30% { transform: rotate(-8deg); }
+        70% { transform: rotate(6deg); }
+      }
+      @keyframes shadow-pulse {
+        0%, 100% { transform: scaleX(1); opacity: 0.12; }
+        50% { transform: scaleX(1.04); opacity: 0.16; }
+      }
+      @keyframes ear-twitch {
+        0%, 90%, 100% { transform: rotate(0deg); }
+        93% { transform: rotate(-3deg); }
+        96% { transform: rotate(2deg); }
+      }
+    </style>
+  </defs>
+  <g class="shadow">
+    <ellipse cx="50" cy="88" rx="18" ry="3" fill="#000" opacity="0.12"/>
+  </g>
+  <g class="float">
+    <g class="body">
+      <!-- Tail -->
+      <g class="tail">
+        <path d="M 28 65 Q 18 58 16 50 Q 15 45 18 44" fill="none" stroke="#f0f0f0" stroke-width="5" stroke-linecap="round"/>
+        <path d="M 28 65 Q 18 58 16 50 Q 15 45 18 44" fill="none" stroke="#e8e8e8" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <!-- Body — plump round munchkin -->
+      <ellipse cx="50" cy="62" rx="20" ry="17" fill="#fafafa"/>
+      <ellipse cx="50" cy="62" rx="20" ry="17" fill="none" stroke="#e8e8e8" stroke-width="0.8"/>
+      <!-- Belly -->
+      <ellipse cx="50" cy="65" rx="12" ry="10" fill="#ffffff"/>
+      <!-- Short stubby legs -->
+      <ellipse cx="39" cy="77" rx="5.5" ry="4" fill="#fafafa" stroke="#e8e8e8" stroke-width="0.6"/>
+      <ellipse cx="61" cy="77" rx="5.5" ry="4" fill="#fafafa" stroke="#e8e8e8" stroke-width="0.6"/>
+      <!-- Pink paw pads -->
+      <circle cx="37.5" cy="78" r="1.5" fill="#ffc0cb" opacity="0.5"/>
+      <circle cx="40.5" cy="78" r="1.5" fill="#ffc0cb" opacity="0.5"/>
+      <circle cx="59.5" cy="78" r="1.5" fill="#ffc0cb" opacity="0.5"/>
+      <circle cx="62.5" cy="78" r="1.5" fill="#ffc0cb" opacity="0.5"/>
+      <!-- Head — big round (bigger than body = cute) -->
+      <circle cx="50" cy="38" r="20" fill="#fafafa"/>
+      <circle cx="50" cy="38" r="20" fill="none" stroke="#e8e8e8" stroke-width="0.6"/>
+      <!-- Ears — short round munchkin ears -->
+      <g class="ear-l">
+        <path d="M 36 22 Q 32 14 36 12 Q 40 10 43 18 Z" fill="#fafafa" stroke="#e8e8e8" stroke-width="0.6"/>
+        <path d="M 37 20 Q 35 15 37 14 Q 39 13 41 18 Z" fill="#ffc0cb" opacity="0.4"/>
+      </g>
+      <g class="ear-r">
+        <path d="M 64 22 Q 68 14 64 12 Q 60 10 57 18 Z" fill="#fafafa" stroke="#e8e8e8" stroke-width="0.6"/>
+        <path d="M 63 20 Q 65 15 63 14 Q 61 13 59 18 Z" fill="#ffc0cb" opacity="0.4"/>
+      </g>
+      <!-- Cheek blush -->
+      <circle cx="36" cy="43" r="4" fill="#ffc0cb" opacity="0.15"/>
+      <circle cx="64" cy="43" r="4" fill="#ffc0cb" opacity="0.15"/>
+    </g>
+    <!-- Eyes — big round cute -->
+    <g class="blink">
+      <ellipse cx="43" cy="37" rx="4" ry="4.5" fill="#2d2d2d"/>
+      <ellipse cx="57" cy="37" rx="4" ry="4.5" fill="#2d2d2d"/>
+      <circle cx="44.5" cy="35.5" r="1.5" fill="#fff"/>
+      <circle cx="58.5" cy="35.5" r="1.5" fill="#fff"/>
+      <circle cx="42" cy="38.5" r="0.8" fill="#fff" opacity="0.5"/>
+      <circle cx="56" cy="38.5" r="0.8" fill="#fff" opacity="0.5"/>
+    </g>
+    <!-- Nose + mouth -->
+    <ellipse cx="50" cy="43" rx="2" ry="1.5" fill="#ffc0cb"/>
+    <path d="M 50 44.5 L 50 45.8" stroke="#d4a0a0" stroke-width="0.5" stroke-linecap="round"/>
+    <path d="M 47 46.5 Q 50 48 53 46.5" fill="none" stroke="#d4a0a0" stroke-width="0.6" stroke-linecap="round"/>
+    <!-- Whiskers -->
+    <line x1="30" y1="42" x2="38" y2="43" stroke="#ddd" stroke-width="0.4" opacity="0.5"/>
+    <line x1="30" y1="45" x2="38" y2="44.5" stroke="#ddd" stroke-width="0.4" opacity="0.5"/>
+    <line x1="62" y1="43" x2="70" y2="42" stroke="#ddd" stroke-width="0.4" opacity="0.5"/>
+    <line x1="62" y1="44.5" x2="70" y2="45" stroke="#ddd" stroke-width="0.4" opacity="0.5"/>
+  </g>
+</svg>
